@@ -1,0 +1,265 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0b;
+  --panel: rgba(30, 30, 30, 0.85);
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --accent: #0a84ff;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: #f5f5f7;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  background: #111;
+}
+
+/* Guide frame: shows the aspect ratio of the Mac overlay rectangle,
+   so the user knows what portion of their strokes maps to the Mac. */
+.guide {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  display: none;
+}
+.guide.active {
+  display: block;
+}
+
+.toolbar {
+  position: absolute;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  transition: all 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.toolbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-radius: 28px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: right center;
+}
+
+.toolbar[data-collapsed="true"] .toolbar-inner {
+  opacity: 0;
+  transform: scale(0.85) translateX(40px);
+  pointer-events: none;
+  position: absolute;
+  right: 50px;
+}
+
+.toolbar button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.toolbar button:active {
+  transform: scale(0.9);
+}
+
+.toolbar button.tool.active {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-4px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.toolbar button.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+}
+
+.toolbar button.swatch.active {
+  transform: scale(1.25);
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.6);
+}
+
+.toolbar .divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 4px;
+}
+
+.toolbar input[type="range"] {
+  width: 90px;
+  accent-color: var(--accent);
+}
+
+.collapse {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--panel-border) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  margin-left: 8px;
+  font-size: 16px !important;
+}
+
+.collapse .chev {
+  transform: rotate(-90deg);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.expand {
+  display: none !important;
+  width: 68px !important;
+  height: 68px !important;
+  border-radius: 50% !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--panel-border) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  font-size: 32px !important;
+  margin-left: 0 !important;
+}
+
+.expand:active {
+  transform: scale(0.92);
+}
+
+.toolbar[data-collapsed="true"] .collapse {
+  display: none !important;
+}
+
+.toolbar[data-collapsed="true"] .expand {
+  display: flex !important;
+}
+
+.status {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 59, 48, 0.2);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 59, 48, 0.35);
+}
+.status.connected {
+  background: rgba(52, 199, 89, 0.15);
+  color: #8ef0a0;
+  border-color: rgba(52, 199, 89, 0.35);
+}
+
+
+.pair-btn {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  appearance: none;
+  background: var(--accent);
+  color: white;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(10, 132, 255, 0.4);
+}
+
+dialog {
+  border: 0;
+  border-radius: 14px;
+  padding: 20px;
+  background: #1c1c1e;
+  color: inherit;
+  max-width: 420px;
+  width: 80%;
+}
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+dialog h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+dialog input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #000;
+  color: inherit;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+dialog menu {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+dialog menu button {
+  appearance: none;
+  border: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #333;
+  color: inherit;
+}
+dialog menu #pair-connect {
+  background: var(--accent);
+  color: white;
+}

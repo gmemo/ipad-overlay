@@ -1,0 +1,19 @@
+node_modules/
+
+# Build outputs
+ipad-pwa/dist/
+mac-app/dist-renderer/
+mac-app/pwa-dist/
+mac-app/release/
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*

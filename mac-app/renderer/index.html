@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Overlay</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+
+    <div id="frame" class="frame" data-mode="draw">
+      <div class="chrome">
+        <div class="title">iPad Overlay</div>
+        <div class="spacer"></div>
+        <button id="clear" title="Clear all strokes (⌘⇧K)">Clear</button>
+        <button id="undo" title="Undo last stroke (⌘⇧Z)">Undo</button>
+        <button id="toggle-mode" title="Toggle edit/draw mode (⌘⇧E)">Lock</button>
+        <button id="show-pair" title="Show pairing info">Pair</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <dialog id="pair">
+      <div class="pair-body">
+        <h2>Scan from iPad</h2>
+        <img id="qr" alt="QR code" />
+        <div class="url" id="pair-url"></div>
+        <p>Or open this URL in the iPad PWA's pair dialog.</p>
+        <form method="dialog">
+          <button value="ok">Done</button>
+        </form>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

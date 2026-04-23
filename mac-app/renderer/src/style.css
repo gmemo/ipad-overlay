@@ -1,0 +1,90 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; width: 100%; background: transparent; color: white; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }
+
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.frame {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  pointer-events: none;
+  transition: border-color 120ms ease;
+}
+
+.frame[data-mode="edit"] {
+  border-color: rgba(10, 132, 255, 0.9);
+  background: rgba(10, 132, 255, 0.05);
+  box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.3) inset;
+}
+
+.chrome {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 34px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: rgba(10, 10, 10, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px 8px 0 0;
+  -webkit-app-region: drag;
+  pointer-events: auto;
+  font-size: 12px;
+}
+
+.frame[data-mode="edit"] .chrome {
+  display: flex;
+}
+
+.chrome .title { font-weight: 600; opacity: 0.85; }
+.chrome .spacer { flex: 1; }
+.chrome button {
+  -webkit-app-region: no-drag;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chrome button:hover { background: rgba(255, 255, 255, 0.12); }
+
+.toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 18px;
+  background: rgba(10, 10, 10, 0.92);
+  color: white;
+  border-radius: 10px;
+  font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre;
+  text-align: center;
+}
+.toast.show { opacity: 1; }
+
+dialog {
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  background: #1c1c1e;
+  color: white;
+  max-width: 360px;
+}
+dialog::backdrop { background: rgba(0,0,0,0.4); }
+.pair-body { padding: 20px; text-align: center; }
+.pair-body h2 { margin: 0 0 12px; font-size: 16px; }
+.pair-body img { width: 220px; height: 220px; background: white; padding: 8px; border-radius: 8px; }
+.pair-body .url { margin-top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; opacity: 0.8; }
+.pair-body button { margin-top: 14px; appearance: none; background: #0a84ff; color: white; border: 0; padding: 8px 18px; border-radius: 8px; cursor: pointer; }

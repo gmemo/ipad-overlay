@@ -1,0 +1,16 @@
+{
+  "name": "ipad-overlay",
+  "private": true,
+  "version": "0.0.1",
+  "workspaces": [
+    "ipad-pwa",
+    "mac-app"
+  ],
+  "scripts": {
+    "dev:pwa": "npm run dev --workspace=ipad-pwa",
+    "dev:mac": "npm run dev --workspace=mac-app",
+    "build": "npm run build --workspace=ipad-pwa && npm run build:renderer --workspace=mac-app && npm run copy-pwa --workspace=mac-app",
+    "dist": "npm run build && npm run pack --workspace=mac-app",
+    "dist:dir": "npm run build && npm run pack:dir --workspace=mac-app"
+  }
+}
