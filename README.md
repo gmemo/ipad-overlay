@@ -90,7 +90,3 @@ Electron itself runs on macOS, Windows, and Linux. `CommandOrControl+Shift+X` al
 2. `electron-builder.json` only defines a `mac dmg` target — a cross-platform build adds `nsis` (Windows) and `AppImage` / `deb` (Linux) targets.
 3. Transparent click-through windows are solid on Windows, spottier on Linux — they depend on the compositor (works on KDE/GNOME with compositing on; breaks on bare X11).
 4. `visibleOnAllWorkspaces` and the `"screen-saver"` always-on-top level are macOS Spaces concepts — they degrade to no-ops elsewhere, not a blocker.
-
-### If someone wanted to truly generalize it
-
-Rename — "iPad Overlay" advertises the narrowest case. Something like "Pencil Overlay" / "Stylus Overlay" / "Ink Overlay" would match the actual capability.
