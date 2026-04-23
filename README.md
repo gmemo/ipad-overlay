@@ -1,6 +1,6 @@
 # iPad Overlay
 
-Draw on your Mac screen with an iPad + Apple Pencil, for explaining things over Zoom.
+Draw on your Mac screen with an iPad + Apple Pencil — for explaining things over any screen share, video call, projector, or recording.
 
 - **iPad** runs a PWA (no Apple dev account needed — just "Add to Home Screen")
 - **Mac** runs an Electron app that shows a transparent, always-on-top, click-through overlay rectangle — drag/resize to any part of your ultrawide screen
@@ -46,6 +46,6 @@ On first launch, the Mac app shows a QR code with its local WebSocket URL. Scan 
 
 ## How the overlay rectangle works (ultrawide-friendly)
 
-The Electron window IS the overlay rectangle. You drag/resize it in Edit mode to cover whichever part of your screen you want to annotate — a single window on your ultrawide, a code editor pane, the Zoom window itself, whatever. The iPad canvas maps 1:1 (normalized coords) to that rectangle. The iPad shows a live aspect-ratio guide matching the rectangle so your hand movements feel proportional.
+The Electron window IS the overlay rectangle. You drag/resize it in Edit mode to cover whichever part of your screen you want to annotate — a single window on your ultrawide, a code editor pane, a meeting window, whatever. The iPad canvas maps 1:1 (normalized coords) to that rectangle. The iPad shows a live aspect-ratio guide matching the rectangle so your hand movements feel proportional.
 
-When you screen-share in Zoom, the overlay is part of the actual screen pixels — Zoom sees it, your audience sees it.
+Because the overlay is part of the actual screen pixels, anything that captures your screen captures your strokes too — screen share (Zoom, Meet, Teams, Slack huddles, Discord), remote desktop, projector output, screen recording, OBS / live streams.
