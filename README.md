@@ -69,3 +69,28 @@ The Mac app self-hosts a single Node HTTP + WebSocket server on port `8787` (`ma
 4. **The PWA opens a WebSocket back to the same origin** — no mixed-content issues, no pairing codes, no cloud relay. Strokes stream Mac ↔ iPad directly.
 
 **Caveat: both devices must be on the same local network.** No internet is involved at runtime — no signalling server, no NAT traversal, no account. Pleasant side effects: your strokes never leave your LAN, and the app keeps working with the WiFi router offline. Less pleasant: corporate or public WiFi with *client isolation* will block iPad ↔ Mac traffic even though both show as "connected"; you'll need a network where peer-to-peer LAN is allowed (home WiFi, personal hotspot, etc.).
+
+## Could this run on other devices?
+
+Shipped as "iPad + Mac" but the design isn't really Apple-specific. Informational only — **no work has been done to support any of this**, I'm just noting what would and wouldn't transfer if someone wanted to take it further.
+
+### Tablet side (the PWA) — mostly free
+
+It's a plain web PWA built on `PointerEvent` — nothing iOS-specific. Any modern stylus-capable browser should work as-is:
+
+- **Android tablets with S-Pen** (Galaxy Tab / Note), **Chromebooks** with stylus, **Surface** with Surface Pen — all expose `pointerType === "pen"` and `pressure` through the same API that `perfect-freehand` consumes. Android Chrome also supports "Add to Home Screen" for the PWA install flow.
+- **Plain touch devices without a pen** work but lose pressure — strokes come in at constant pressure and look chunkier/uniform.
+- **Laptops / desktops with a trackpad or mouse** can technically "draw" — more of a novelty than a use case.
+
+### Overlay side (the Electron app) — works cross-platform with small fixes
+
+Electron itself runs on macOS, Windows, and Linux. `CommandOrControl+Shift+X` already adapts per-OS, and `alwaysOnTop` / `transparent` / `setIgnoreMouseEvents` all exist everywhere. The real gotchas in the current code:
+
+1. `tray.setTitle("✏️")` is **macOS-only** — on Windows/Linux the tray needs an actual icon image, not an emoji label. This would silently fail.
+2. `electron-builder.json` only defines a `mac dmg` target — a cross-platform build adds `nsis` (Windows) and `AppImage` / `deb` (Linux) targets.
+3. Transparent click-through windows are solid on Windows, spottier on Linux — they depend on the compositor (works on KDE/GNOME with compositing on; breaks on bare X11).
+4. `visibleOnAllWorkspaces` and the `"screen-saver"` always-on-top level are macOS Spaces concepts — they degrade to no-ops elsewhere, not a blocker.
+
+### If someone wanted to truly generalize it
+
+Rename — "iPad Overlay" advertises the narrowest case. Something like "Pencil Overlay" / "Stylus Overlay" / "Ink Overlay" would match the actual capability.
