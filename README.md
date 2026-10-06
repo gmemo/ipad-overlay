@@ -11,9 +11,49 @@ Draw on your Mac screen with an iPad + Apple Pencil — for explaining things ov
 ```
 ipad-overlay/
 ├── shared/         shared TS types (stroke protocol)
-├── ipad-pwa/       Vite PWA — pencil capture
-└── mac-app/        Electron app — transparent overlay + WS server
+├── ipad-pwa/       Vite PWA — pencil capture (web fallback)
+├── ipad-app/       Native iPadOS app (SwiftUI) — full-fidelity Pencil capture
+├── mac-app/        Electron app — transparent overlay + WS server (legacy)
+└── mac-native/     Native macOS app (Swift/AppKit) — overlay + WS server
 ```
+
+## Native Mac app (`mac-native/`)
+
+Menu-bar app (no Dock icon) that replaces the Electron overlay using the same AppKit APIs Electron wraps — see `docs/swift-vs-electron-overlay.md` for the evidence-based comparison. Same features, single process:
+
+- Transparent, always-on-top (`.screenSaver` level), click-through overlay window; visible on all Spaces and over fullscreen apps; captured by screen sharing (default `sharingType`)
+- Edit mode (dashed border, drag anywhere, resize from edges) vs Draw mode (click-through), toggled with **⌘⇧E**; **⌘⇧K** clear, **⌘⇧Z** undo — global hotkeys via Carbon, no permissions needed
+- Built-in WebSocket server on port `8787` (Network.framework) — the iPad app connects directly; QR pairing panel with the `ws://` URL
+- **Peer-to-peer transport (AWDL):** a second listener advertises `_ipadoverlay._tcp` over Bonjour with `includePeerToPeer` — the iPad discovers the Mac by name and connects over direct device-to-device WiFi when no shared network exists (length-prefixed JSON frames instead of WebSocket). The status pill on the iPad shows `P2P` when the AWDL path is in use. QR/WS remains as fallback.
+- Renders strokes with the same variable-width ink outline as the iPad app
+
+Build: `cd mac-native && xcodegen generate && open OverlayMac.xcodeproj` (or `xcodebuild -scheme OverlayMac build`). Note: the Electron app and the native app both use port 8787 — run one at a time.
+
+## Native iPad app (`ipad-app/`)
+
+A native SwiftUI app that speaks the same WebSocket protocol as the PWA, so it works against either Mac app unchanged — built on **PencilKit**:
+
+- **`PKCanvasView`** renders local ink with Apple's Metal engine (wet ink, predicted touches, ProMotion) — the same drawing feel as Notes
+- **`PKToolPicker`** is the system tool palette (pen, marker, eraser, full color picker, width options) plus a **custom Laser item** (iOS 18 API)
+- Pencil **double-tap / squeeze / hover** are handled natively by PencilKit
+- A non-recognizing "spy" gesture recognizer taps the raw touch stream — **240 Hz coalesced points with real pressure** — and mirrors every stroke over the wire while PencilKit draws
+- Native **undo/redo** (three-finger gestures, top-bar buttons) is mirrored to the Mac via a stroke journal (redo replays the recorded stroke)
+- Palm rejection via `drawingPolicy` (toggleable), screen never sleeps, QR pairing (camera) or manual `ws://<mac-ip>:8787`
+- The canvas is sized to the Mac overlay's aspect ratio, so the mapping is 1:1 with no distortion
+
+Known divergence (until protocol v2): the iPad's bitmap eraser edits strokes locally, while the Mac renders eraser passes as destination-out paint — close, not identical.
+
+### Call controls (Stream Deck-style panel)
+
+A floating glass panel (the remote icon in the control bar) turns the iPad into a quick-actions deck for the call running on the Mac:
+
+- **Mic / Camera / Raise hand** — app-aware: the Mac detects Zoom, Microsoft Teams, or Google Meet (browser tab) and forwards each app's own keyboard shortcut. With no call app running, the Mic tile falls back to the system-level mute.
+- **Kill mic system-wide** — mutes the input device via CoreAudio, regardless of app. Note: call apps still show you as "unmuted" to others; it's a hardware-style kill switch.
+- **Output volume / mute** — steps the Mac's volume in system ticks and toggles mute, with the real level mirrored back live. Uses CoreAudio when the output device honors it and synthesized media keys when it doesn't (Bluetooth absolute-volume devices like AirPods).
+
+App shortcuts and media keys require granting **Accessibility** to the Mac app once (System Settings → Privacy & Security → Accessibility); the panel shows a hint until it's granted. State (`media_state`) is pushed by the Mac on connect and on every change, so the panel reflects reality even when volume is changed on the Mac itself.
+
+Build: `cd ipad-app && xcodegen generate && open IpadOverlay.xcodeproj` (project is generated from `project.yml`; requires Xcode + [xcodegen](https://github.com/yonaskolb/XcodeGen)). Run on a real iPad via your Apple ID (free provisioning works; no paid account needed for personal use).
 
 ## First-time setup
 

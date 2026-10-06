@@ -1,0 +1,39 @@
+name: IpadOverlay
+options:
+  bundleIdPrefix: com.serrano
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+targets:
+  IpadOverlay:
+    type: application
+    platform: iOS
+    sources:
+      - IpadOverlay
+    scheme: {}
+    info:
+      path: IpadOverlay/Info.plist
+      properties:
+        CFBundleDisplayName: Overlay
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+        NSCameraUsageDescription: "Used to scan the pairing QR code shown by the Mac app."
+        NSLocalNetworkUsageDescription: "Finds and connects to your Mac nearby to stream Pencil strokes."
+        NSBonjourServices:
+          - _ipadoverlay._tcp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.serrano.IpadOverlay
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 0.1.0
+        TARGETED_DEVICE_FAMILY: 2
+        SWIFT_VERSION: "5"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: C9XG5339V6

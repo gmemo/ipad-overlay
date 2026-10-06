@@ -6,6 +6,15 @@ mac-app/dist-renderer/
 mac-app/pwa-dist/
 mac-app/release/
 
+# Xcode (ipad-app, mac-native)
+ipad-app/IpadOverlay.xcodeproj/xcuserdata/
+ipad-app/IpadOverlay.xcodeproj/project.xcworkspace/xcuserdata/
+mac-native/OverlayMac.xcodeproj/xcuserdata/
+mac-native/OverlayMac.xcodeproj/project.xcworkspace/xcuserdata/
+mac-native/build/
+DerivedData/
+*.xcuserstate
+
 # macOS
 .DS_Store
 
@@ -17,3 +26,5 @@ mac-app/release/
 # Logs
 *.log
 npm-debug.log*
+ipad-app/build*/
+mac-native/build*/

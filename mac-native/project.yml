@@ -1,0 +1,24 @@
+name: OverlayMac
+options:
+  bundleIdPrefix: com.serrano
+  createIntermediateGroups: true
+targets:
+  OverlayMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - OverlayMac
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.serrano.OverlayMac
+        DEVELOPMENT_TEAM: C9XG5339V6
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 0.1.0
+        SWIFT_VERSION: "5"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: iPad Overlay
+        INFOPLIST_KEY_LSUIElement: YES
