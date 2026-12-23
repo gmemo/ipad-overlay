@@ -91,7 +91,7 @@ struct PencilCanvas: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, PKCanvasViewDelegate, PKToolPickerObserver {
         private let model: AppModel
-        private let journal = StrokeJournal()
+        private let journal = StrokeJournal<PKDrawing>()
         private var container: CanvasContainer?
         private var toolPicker: PKToolPicker?
         private let spy = TouchSpyRecognizer()
@@ -101,9 +101,7 @@ struct PencilCanvas: UIViewRepresentable {
 
         // Wire state for the stroke currently under the pencil.
         private var currentRecord: WireStrokeRecord?
-        private var currentIsEraser = false
-        private var drawingChangedDuringGesture = false
-        private var suppressDrawingEvents = false
+        private var eraserStart: PKDrawing?
 
         init(model: AppModel) {
             self.model = model
@@ -133,6 +131,11 @@ struct PencilCanvas: UIViewRepresentable {
             container.canvas.addGestureRecognizer(hover)
 
             let center = NotificationCenter.default
+            for name in [NSNotification.Name.NSUndoManagerWillUndoChange,
+                         .NSUndoManagerWillRedoChange] {
+                center.addObserver(self, selector: #selector(historyWillChange(_:)),
+                                   name: name, object: nil)
+            }
             center.addObserver(self, selector: #selector(undoFired(_:)),
                                name: .NSUndoManagerDidUndoChange, object: nil)
             center.addObserver(self, selector: #selector(redoFired(_:)),
@@ -235,12 +238,12 @@ struct PencilCanvas: UIViewRepresentable {
         private var strokeStart: TimeInterval = 0
 
         private func strokeBegan(_ touch: UITouch) {
-            guard !laserMode, currentRecord == nil else { return }
+            guard !laserMode, currentRecord == nil, let canvas else { return }
+            journal.settleEraser(in: canvas.drawing)
             let params = wireParams()
             let id = UUID().uuidString
             strokeStart = touch.timestamp
-            currentIsEraser = params.tool == .eraser
-            drawingChangedDuringGesture = false
+            eraserStart = params.tool == .eraser ? canvas.drawing : nil
 
             let begin = WireMessage.strokeBegin(id: id, tool: params.tool,
                                                 color: params.color, size: params.size)
@@ -260,17 +263,8 @@ struct PencilCanvas: UIViewRepresentable {
             guard let record = currentRecord else { return }
             currentRecord = nil
             model.send(record.end)
-            journal.append(record)
-
-            if currentIsEraser {
-                // An eraser pass that touched nothing never enters PencilKit's
-                // undo stack — retract it from the Mac too, so undo depths match.
-                DispatchQueue.main.async { [weak self] in
-                    guard let self, !self.drawingChangedDuringGesture else { return }
-                    self.model.send(.undo)
-                    self.journal.dropLast()
-                }
-            }
+            journal.finish(record, eraserStart: eraserStart)
+            eraserStart = nil
         }
 
         private func appendPoint(_ touch: UITouch, id: String) {
@@ -321,10 +315,16 @@ struct PencilCanvas: UIViewRepresentable {
 
         // MARK: Native undo/redo mirroring
 
+        @objc private func historyWillChange(_ note: Notification) {
+            guard let canvas, let manager = note.object as? UndoManager,
+                  manager === canvas.undoManager else { return }
+            journal.settleEraser(in: canvas.drawing)
+        }
+
         @objc private func undoFired(_ note: Notification) {
             guard let manager = note.object as? UndoManager,
                   manager === canvas?.undoManager else { return }
-            if journal.undo() {
+            for _ in 0..<journal.undoCount() {
                 model.send(.undo)
             }
         }
@@ -350,21 +350,12 @@ struct PencilCanvas: UIViewRepresentable {
 
         func performClear() {
             guard let canvas else { return }
-            suppressDrawingEvents = true
+            currentRecord = nil
+            eraserStart = nil
             canvas.drawing = PKDrawing()
             canvas.undoManager?.removeAllActions()
-            suppressDrawingEvents = false
             journal.clear()
             model.send(.clear)
-        }
-
-        // MARK: PKCanvasViewDelegate
-
-        nonisolated func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
-            Task { @MainActor in
-                guard !self.suppressDrawingEvents else { return }
-                self.drawingChangedDuringGesture = true
-            }
         }
 
         // MARK: Canvas resize
@@ -373,11 +364,10 @@ struct PencilCanvas: UIViewRepresentable {
             guard let canvas, old.width > 0, old.height > 0 else { return }
             // Keep local content aligned with the Mac, which re-renders its
             // normalized strokes at the new size.
-            suppressDrawingEvents = true
+            journal.settleEraser(in: canvas.drawing)
             let t = CGAffineTransform(scaleX: new.width / old.width,
                                       y: new.height / old.height)
             canvas.drawing = canvas.drawing.transformed(using: t)
-            suppressDrawingEvents = false
         }
     }
 }
